@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8"/>
+<title>TutorX Map</title>
+
+<link rel="stylesheet"
+href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+
+<style>
+
+body{
+margin:0;
+font-family:Arial;
+}
+
+#map{
+height:100vh;
+}
+
+.panel{
+position:absolute;
+top:10px;
+left:10px;
+background:white;
+padding:10px;
+z-index:999;
+box-shadow:0 0 10px rgba(0,0,0,0.2);
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="panel">
+<b>TutorX Map</b><br>
+Hiển thị gia sư TP.HCM
+</div>
+
+<div id="map"></div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script>
+
+var map = L.map('map').setView([10.7769,106.7009],11)
+
+L.tileLayer(
+'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
+{
+maxZoom:19
+}).addTo(map)
+
+
+// LINK GOOGLE SHEET
+
+const sheetURL =
+"https://docs.google.com/spreadsheets/d/1SfMrQ-8rjI1nCwM2rEQK2nY40nQ53MHp45i5BL4YfJc/gviz/tq?tqx=out:csv"
+
+
+fetch(sheetURL)
+.then(res=>res.text())
+.then(data=>{
+
+let rows = data.split("\n").slice(1)
+
+rows.forEach(row=>{
+
+let cols = row.split(",")
+
+let name = cols[0]
+let subject = cols[1]
+let address = cols[2]
+let radius = cols[3]
+
+
+// GEOCODING ĐỊA CHỈ
+
+let geoURL =
+"https://nominatim.openstreetmap.org/search?format=json&q="
++ encodeURIComponent(address)
+
+fetch(geoURL)
+.then(res=>res.json())
+.then(loc=>{
+
+if(loc.length>0){
+
+let lat = loc[0].lat
+let lon = loc[0].lon
+
+L.circleMarker(
+[lat,lon],
+{color:"blue"}
+).addTo(map)
+.bindPopup(
+"<b>"+name+"</b><br>"
++"Môn: "+subject+"<br>"
++"Địa chỉ: "+address
+)
+
+L.circle(
+[lat,lon],
+{
+radius: radius*1000,
+color:"green",
+fill:false
+}).addTo(map)
+
+}
+
+})
+
+})
+
+})
+
+</script>
+
+</body>
+</html>
